@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🀄 Mahjong AI Training Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: #2c3e50;
+            color: white;
+            padding: 30px 20px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+        
+        .sidebar h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+        
+        .sidebar li {
+            margin-bottom: 8px;
+        }
+        
+        .sidebar a {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+        
+        .sidebar a:hover {
+            background: #34495e;
+            padding-left: 20px;
+            color: #3498db;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+        
+        .section h2 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3498db;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section h2::before {
+            content: "📊";
+            margin-right: 10px;
+            font-size: 32px;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+        }
+        
+        .chart-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e1e8ed;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .chart-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .chart-item h3 {
+            color: #34495e;
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .chart-item img {
+            width: 100%;
+            border-radius: 8px;
+            display: block;
+        }
+        
+        .stats-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        
+        .stat-item h4 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        
+        .stat-item p {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .badge-train {
+            background: #3498db;
+            color: white;
+        }
+        
+        .badge-val {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .badge-action {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #34495e;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #3498db;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                max-height: none;
+            }
+            
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🀄 Mahjong AI Training Dashboard</h1>
+            <p>Training Results Visualization with Smoothed Metrics (α=0.85)</p>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <h4>Total Metrics</h4>
+                <p>42</p>
+            </div>
+            <div class="stat-item">
+                <h4>Training</h4>
+                <p>12</p>
+            </div>
+            <div class="stat-item">
+                <h4>Validation</h4>
+                <p>6</p>
+            </div>
+            <div class="stat-item">
+                <h4>Actions</h4>
+                <p>24</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="sidebar">
+                <h3>📋 Navigation</h3>
+                <ul>
+                    <li><a href="#training">Training Metrics</a></li>
+                    <li><a href="#validation">Validation Metrics</a></li>
+                    <li><a href="#actions">Action Details</a></li>
+                </ul>
+                
+                <h3>🎯 Quick Links</h3>
+                <ul>
+                    <li><a href="#Train_action_Accuracy">action_Accuracy</a></li>
+                    <li><a href="#Train_action_Epoch_Accuracy">action_Epoch_Accuracy</a></li>
+                    <li><a href="#Train_action_Epoch_Loss">action_Epoch_Loss</a></li>
+                    <li><a href="#Train_action_Loss">action_Loss</a></li>
+                    <li><a href="#Train_claim_Accuracy">claim_Accuracy</a></li>
+                </ul>
+            </div>
+            
+            <div class="main-content">
+                <div id="training" class="section">
+                    <h2>Training Metrics<span class="badge badge-train">TRAIN</span></h2>
+                    <div class="chart-grid">
+                        <div class="chart-item" id="Train_action_Accuracy">
+                            <h3>action_Accuracy</h3>
+                            <img src="Train_action_Accuracy.png" alt="Train/action_Accuracy">
+                        </div>
+                        <div class="chart-item" id="Train_action_Epoch_Accuracy">
+                            <h3>action_Epoch_Accuracy</h3>
+                            <img src="Train_action_Epoch_Accuracy.png" alt="Train/action_Epoch_Accuracy">
+                        </div>
+                        <div class="chart-item" id="Train_action_Epoch_Loss">
+                            <h3>action_Epoch_Loss</h3>
+                            <img src="Train_action_Epoch_Loss.png" alt="Train/action_Epoch_Loss">
+                        </div>
+                        <div class="chart-item" id="Train_action_Loss">
+                            <h3>action_Loss</h3>
+                            <img src="Train_action_Loss.png" alt="Train/action_Loss">
+                        </div>
+                        <div class="chart-item" id="Train_claim_Accuracy">
+                            <h3>claim_Accuracy</h3>
+                            <img src="Train_claim_Accuracy.png" alt="Train/claim_Accuracy">
+                        </div>
+                        <div class="chart-item" id="Train_claim_Epoch_Accuracy">
+                            <h3>claim_Epoch_Accuracy</h3>
+                            <img src="Train_claim_Epoch_Accuracy.png" alt="Train/claim_Epoch_Accuracy">
+                        </div>
+                        <div class="chart-item" id="Train_claim_Epoch_Loss">
+                            <h3>claim_Epoch_Loss</h3>
+                            <img src="Train_claim_Epoch_Loss.png" alt="Train/claim_Epoch_Loss">
+                        </div>
+                        <div class="chart-item" id="Train_claim_Loss">
+                            <h3>claim_Loss</h3>
+                            <img src="Train_claim_Loss.png" alt="Train/claim_Loss">
+                        </div>
+                        <div class="chart-item" id="Train_play_Accuracy">
+                            <h3>play_Accuracy</h3>
+                            <img src="Train_play_Accuracy.png" alt="Train/play_Accuracy">
+                        </div>
+                        <div class="chart-item" id="Train_play_Epoch_Accuracy">
+                            <h3>play_Epoch_Accuracy</h3>
+                            <img src="Train_play_Epoch_Accuracy.png" alt="Train/play_Epoch_Accuracy">
+                        </div>
+                        <div class="chart-item" id="Train_play_Epoch_Loss">
+                            <h3>play_Epoch_Loss</h3>
+                            <img src="Train_play_Epoch_Loss.png" alt="Train/play_Epoch_Loss">
+                        </div>
+                        <div class="chart-item" id="Train_play_Loss">
+                            <h3>play_Loss</h3>
+                            <img src="Train_play_Loss.png" alt="Train/play_Loss">
+                        </div>
+                    </div>
+                </div>
+                <div id="validation" class="section">
+                    <h2>Validation Metrics<span class="badge badge-val">VALIDATION</span></h2>
+                    <div class="chart-grid">
+                        <div class="chart-item" id="Val_action_Accuracy">
+                            <h3>action_Accuracy</h3>
+                            <img src="Val_action_Accuracy.png" alt="Val/action_Accuracy">
+                        </div>
+                        <div class="chart-item" id="Val_action_Loss">
+                            <h3>action_Loss</h3>
+                            <img src="Val_action_Loss.png" alt="Val/action_Loss">
+                        </div>
+                        <div class="chart-item" id="Val_claim_Accuracy">
+                            <h3>claim_Accuracy</h3>
+                            <img src="Val_claim_Accuracy.png" alt="Val/claim_Accuracy">
+                        </div>
+                        <div class="chart-item" id="Val_claim_Loss">
+                            <h3>claim_Loss</h3>
+                            <img src="Val_claim_Loss.png" alt="Val/claim_Loss">
+                        </div>
+                        <div class="chart-item" id="Val_play_Accuracy">
+                            <h3>play_Accuracy</h3>
+                            <img src="Val_play_Accuracy.png" alt="Val/play_Accuracy">
+                        </div>
+                        <div class="chart-item" id="Val_play_Loss">
+                            <h3>play_Loss</h3>
+                            <img src="Val_play_Loss.png" alt="Val/play_Loss">
+                        </div>
+                    </div>
+                </div>
+                <div id="actions" class="section">
+                    <h2>Action Detail Metrics<span class="badge badge-action">ACTIONS</span></h2>
+                    <div class="chart-grid">
+                        <div class="chart-item" id="Val_Action_ANGANG_F1">
+                            <h3>ANGANG_F1</h3>
+                            <img src="Val_Action_ANGANG_F1.png" alt="Val_Action/ANGANG_F1">
+                        </div>
+                        <div class="chart-item" id="Val_Action_ANGANG_Precision">
+                            <h3>ANGANG_Precision</h3>
+                            <img src="Val_Action_ANGANG_Precision.png" alt="Val_Action/ANGANG_Precision">
+                        </div>
+                        <div class="chart-item" id="Val_Action_ANGANG_Recall">
+                            <h3>ANGANG_Recall</h3>
+                            <img src="Val_Action_ANGANG_Recall.png" alt="Val_Action/ANGANG_Recall">
+                        </div>
+                        <div class="chart-item" id="Val_Action_BUGANG_F1">
+                            <h3>BUGANG_F1</h3>
+                            <img src="Val_Action_BUGANG_F1.png" alt="Val_Action/BUGANG_F1">
+                        </div>
+                        <div class="chart-item" id="Val_Action_BUGANG_Precision">
+                            <h3>BUGANG_Precision</h3>
+                            <img src="Val_Action_BUGANG_Precision.png" alt="Val_Action/BUGANG_Precision">
+                        </div>
+                        <div class="chart-item" id="Val_Action_BUGANG_Recall">
+                            <h3>BUGANG_Recall</h3>
+                            <img src="Val_Action_BUGANG_Recall.png" alt="Val_Action/BUGANG_Recall">
+                        </div>
+                        <div class="chart-item" id="Val_Action_CHI_F1">
+                            <h3>CHI_F1</h3>
+                            <img src="Val_Action_CHI_F1.png" alt="Val_Action/CHI_F1">
+                        </div>
+                        <div class="chart-item" id="Val_Action_CHI_Precision">
+                            <h3>CHI_Precision</h3>
+                            <img src="Val_Action_CHI_Precision.png" alt="Val_Action/CHI_Precision">
+                        </div>
+                        <div class="chart-item" id="Val_Action_CHI_Recall">
+                            <h3>CHI_Recall</h3>
+                            <img src="Val_Action_CHI_Recall.png" alt="Val_Action/CHI_Recall">
+                        </div>
+                        <div class="chart-item" id="Val_Action_HU_F1">
+                            <h3>HU_F1</h3>
+                            <img src="Val_Action_HU_F1.png" alt="Val_Action/HU_F1">
+                        </div>
+                        <div class="chart-item" id="Val_Action_HU_Precision">
+                            <h3>HU_Precision</h3>
+                            <img src="Val_Action_HU_Precision.png" alt="Val_Action/HU_Precision">
+                        </div>
+                        <div class="chart-item" id="Val_Action_HU_Recall">
+                            <h3>HU_Recall</h3>
+                            <img src="Val_Action_HU_Recall.png" alt="Val_Action/HU_Recall">
+                        </div>
+                        <div class="chart-item" id="Val_Action_MINGGANG_F1">
+                            <h3>MINGGANG_F1</h3>
+                            <img src="Val_Action_MINGGANG_F1.png" alt="Val_Action/MINGGANG_F1">
+                        </div>
+                        <div class="chart-item" id="Val_Action_MINGGANG_Precision">
+                            <h3>MINGGANG_Precision</h3>
+                            <img src="Val_Action_MINGGANG_Precision.png" alt="Val_Action/MINGGANG_Precision">
+                        </div>
+                        <div class="chart-item" id="Val_Action_MINGGANG_Recall">
+                            <h3>MINGGANG_Recall</h3>
+                            <img src="Val_Action_MINGGANG_Recall.png" alt="Val_Action/MINGGANG_Recall">
+                        </div>
+                        <div class="chart-item" id="Val_Action_PASS_F1">
+                            <h3>PASS_F1</h3>
+                            <img src="Val_Action_PASS_F1.png" alt="Val_Action/PASS_F1">
+                        </div>
+                        <div class="chart-item" id="Val_Action_PASS_Precision">
+                            <h3>PASS_Precision</h3>
+                            <img src="Val_Action_PASS_Precision.png" alt="Val_Action/PASS_Precision">
+                        </div>
+                        <div class="chart-item" id="Val_Action_PASS_Recall">
+                            <h3>PASS_Recall</h3>
+                            <img src="Val_Action_PASS_Recall.png" alt="Val_Action/PASS_Recall">
+                        </div>
+                        <div class="chart-item" id="Val_Action_PENG_F1">
+                            <h3>PENG_F1</h3>
+                            <img src="Val_Action_PENG_F1.png" alt="Val_Action/PENG_F1">
+                        </div>
+                        <div class="chart-item" id="Val_Action_PENG_Precision">
+                            <h3>PENG_Precision</h3>
+                            <img src="Val_Action_PENG_Precision.png" alt="Val_Action/PENG_Precision">
+                        </div>
+                        <div class="chart-item" id="Val_Action_PENG_Recall">
+                            <h3>PENG_Recall</h3>
+                            <img src="Val_Action_PENG_Recall.png" alt="Val_Action/PENG_Recall">
+                        </div>
+                        <div class="chart-item" id="Val_Action_PLAY_F1">
+                            <h3>PLAY_F1</h3>
+                            <img src="Val_Action_PLAY_F1.png" alt="Val_Action/PLAY_F1">
+                        </div>
+                        <div class="chart-item" id="Val_Action_PLAY_Precision">
+                            <h3>PLAY_Precision</h3>
+                            <img src="Val_Action_PLAY_Precision.png" alt="Val_Action/PLAY_Precision">
+                        </div>
+                        <div class="chart-item" id="Val_Action_PLAY_Recall">
+                            <h3>PLAY_Recall</h3>
+                            <img src="Val_Action_PLAY_Recall.png" alt="Val_Action/PLAY_Recall">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
